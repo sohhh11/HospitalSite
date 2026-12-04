@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Departments | CityCare Hospital</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main>
+    <div class="page-hero">
+      <div class="container">
+        <h1>Departments</h1>
+        <p>Specialised medical care across all our departments.</p>
+      </div>
+    </div>
+    <section>
+      <div class="container">
+        <div class="cards" id="dept-cards"><p>Loading...</p></div>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/layout.js"></script>
+  <script>
+    (async () => {
+      const [depts, docs] = await Promise.all([
+        fetch('/api/departments').then((r) => r.json()),
+        fetch('/api/doctors').then((r) => r.json()),
+      ]);
+      document.getElementById('dept-cards').innerHTML = depts.map((d) => {
+        const n = docs.filter((doc) => doc.department_slug === d.slug).length;
+        return `
+          <div class="card">
+            <div class="icon">${esc(d.icon)}</div>
+            <h3>${esc(d.name)}</h3>
+            <p>${esc(d.description)}</p>
+            <p class="meta">${n} doctor${n === 1 ? '' : 's'}</p>
+            <a href="doctors.html?department=${encodeURIComponent(d.slug)}">See doctors →</a> &nbsp;
+            <a href="appointment.html?department=${encodeURIComponent(d.slug)}">Book →</a>
+          </div>`;
+      }).join('');
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
+  <title>Staff Dashboard | CityCare Hospital</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main>
+    <div class="page-hero">
+      <div class="container" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px">
+        <div>
+          <h1>Staff Dashboard</h1>
+          <p>Manage appointments and patient messages.</p>
+        </div>
+        <button id="logout" class="btn btn-outline hidden">Log out</button>
+      </div>
+    </div>
+
+    <section id="login-view" class="hidden">
+      <div class="container" style="max-width:420px">
+        <div class="card">
+          <h3>Staff login</h3>
+          <div id="login-notice" class="notice" role="alert"></div>
+          <form id="login-form">
+            <div class="field">
+              <label for="password">Password</label>
+              <input id="password" name="password" type="password" required autocomplete="current-password">
+            </div>
+            <button class="btn" type="submit">Log in</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <section id="dash-view" class="hidden">
+      <div class="container">
+        <div class="admin-stats">
+          <div class="card"><b id="s-today">-</b>Today's appointments</div>
+          <div class="card"><b id="s-pending">-</b>Pending</div>
+          <div class="card"><b id="s-doctors">-</b>Doctors</div>
+          <div class="card"><b id="s-messages">-</b>Messages</div>
+        </div>
+
+        <h2>Appointments</h2>
+        <div class="filters" id="status-filters">
+          <button data-status="" class="active">All</button>
+          <button data-status="pending">Pending</button>
+          <button data-status="confirmed">Confirmed</button>
+          <button data-status="completed">Completed</button>
+          <button data-status="cancelled">Cancelled</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>#</th><th>Date / Time</th><th>Patient</th><th>Doctor</th><th>Reason</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="appt-rows"></tbody>
+          </table>
+        </div>
+
+        <h2>Messages</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Received</th><th>From</th><th>Subject</th><th>Message</th></tr></thead>
+            <tbody id="msg-rows"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/layout.js"></script>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    let appointments = [];
+    let statusFilter = '';
+
+    async function api(url, options = {}) {
+      const res = await fetch(url, { headers: { 'Content-Type': 'application/json' }, ...options });
+      if (res.status === 401) { showLogin(); throw new Error('unauthorised'); }
+      return res.json();
+    }
+
+    function showLogin() {
+      $('login-view').classList.remove('hidden');
+      $('dash-view').classList.add('hidden');
+      $('logout').classList.add('hidden');
+    }
+
+    async function showDashboard() {
+      $('login-view').classList.add('hidden');
+      $('dash-view').classList.remove('hidden');
+      $('logout').classList.remove('hidden');
+      await refresh();
+    }
+
+    async function refresh() {
+      const [stats, appts, msgs] = await Promise.all([
+        api('/api/admin/stats'), api('/api/admin/appointments'), api('/api/admin/messages'),
+      ]);
+      $('s-today').textContent = stats.today;
+      $('s-pending').textContent = stats.pending;
+      $('s-doctors').textContent = stats.doctors;
+      $('s-messages').textContent = stats.messages;
+      appointments = appts;
+      renderAppointments();
+      $('msg-rows').innerHTML = msgs.length
+        ? msgs.map((m) => `
+          <tr>
+            <td>${esc(m.created_at)}</td>
+            <td>${esc(m.name)}<br><a href="mailto:${esc(m.email)}">${esc(m.email)}</a></td>
+            <td>${esc(m.subject || '-')}</td>
+            <td>${esc(m.message)}</td>
+          </tr>`).join('')
+        : '<tr><td colspan="4">No messages yet.</td></tr>';
+    }
+
+    function renderAppointments() {
+      const list = statusFilter ? appointments.filter((a) => a.status === statusFilter) : appointments;
+      $('appt-rows').innerHTML = list.length
+        ? list.map((a) => `
+          <tr>
+            <td>${a.id}</td>
+            <td>${esc(a.date)}<br>${esc(a.time)}</td>
+            <td>${esc(a.patient_name)}<br>${esc(a.phone)}${a.email ? `<br>${esc(a.email)}` : ''}</td>
+            <td>${esc(a.doctor)}<br><small>${esc(a.department)}</small></td>
+            <td>${esc(a.reason || '-')}</td>
+            <td><span class="status status-${esc(a.status)}">${esc(a.status)}</span></td>
+            <td>
+              ${a.status === 'pending' ? `<button class="btn btn-small" data-id="${a.id}" data-set="confirmed">Confirm</button>` : ''}
+              ${a.status === 'confirmed' ? `<button class="btn btn-small" data-id="${a.id}" data-set="completed">Done</button>` : ''}
+              ${['pending', 'confirmed'].includes(a.status) ? `<button class="btn btn-small btn-danger" data-id="${a.id}" data-set="cancelled">Cancel</button>` : ''}
+            </td>
+          </tr>`).join('')
+        : '<tr><td colspan="7">No appointments.</td></tr>';
+    }
+
+    $('status-filters').addEventListener('click', (e) => {
+      if (e.target.tagName !== 'BUTTON') return;
+      statusFilter = e.target.dataset.status;
+      document.querySelectorAll('#status-filters button').forEach((b) => b.classList.toggle('active', b === e.target));
+      renderAppointments();
+    });
+
+    $('appt-rows').addEventListener('click', async (e) => {
+      const btn = e.target.closest('button[data-set]');
+      if (!btn) return;
+      if (btn.dataset.set === 'cancelled' && !confirm('Cancel this appointment?')) return;
+      await api(`/api/admin/appointments/${btn.dataset.id}`, {
+        method: 'PATCH',
+        body: JSON.stringify({ status: btn.dataset.set }),
+      });
+      refresh();
+    });
+
+    $('login-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const { ok, body } = await postJSON('/api/admin/login', { password: $('password').value });
+      $('password').value = '';
+      if (ok) showDashboard();
+      else showNotice($('login-notice'), 'err', body.error || 'Login failed.');
+    });
+
+    $('logout').addEventListener('click', async () => {
+      await postJSON('/api/admin/logout', {});
+      showLogin();
+    });
+
+    fetch('/api/admin/me').then((r) => r.json()).then((s) => (s.loggedIn ? showDashboard() : showLogin()));
+  </script>
+</body>
+</html>

@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Contact Us | CityCare Hospital</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main>
+    <div class="page-hero">
+      <div class="container">
+        <h1>Contact Us</h1>
+        <p>We're here to help. Reach out any time.</p>
+      </div>
+    </div>
+    <section>
+      <div class="container split">
+        <div class="card">
+          <h3>Send us a message</h3>
+          <div id="notice" class="notice" role="alert"></div>
+          <form id="contact-form" novalidate>
+            <div class="row">
+              <div class="field">
+                <label for="name">Your name *</label>
+                <input id="name" name="name" required maxlength="100" autocomplete="name">
+              </div>
+              <div class="field">
+                <label for="email">Email *</label>
+                <input id="email" name="email" type="email" required maxlength="120" autocomplete="email">
+              </div>
+            </div>
+            <div class="field">
+              <label for="subject">Subject</label>
+              <input id="subject" name="subject" maxlength="150">
+            </div>
+            <div class="field">
+              <label for="message">Message *</label>
+              <textarea id="message" name="message" rows="5" required maxlength="2000"></textarea>
+            </div>
+            <button class="btn" type="submit">Send Message</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h3>Visit us</h3>
+          <ul class="info-list">
+            <li>📍 123 Health Avenue, Pune, Maharashtra 411001</li>
+            <li>☎ Reception: +91 20 1234 5678</li>
+            <li>🚑 Emergency: <b>108</b> (24/7)</li>
+            <li>✉ info@citycare.example</li>
+            <li>🕘 OPD: Mon-Sat, 9:00 AM - 6:00 PM</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/layout.js"></script>
+  <script>
+    document.getElementById('contact-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const form = e.target;
+      const notice = document.getElementById('notice');
+      const btn = form.querySelector('button');
+      btn.disabled = true;
+      try {
+        const { ok, body } = await postJSON('/api/messages', Object.fromEntries(new FormData(form)));
+        if (ok) {
+          showNotice(notice, 'ok', body.message);
+          form.reset();
+        } else {
+          showNotice(notice, 'err', body.errors || ['Something went wrong. Please try again.']);
+        }
+      } catch {
+        showNotice(notice, 'err', 'Could not reach the server. Please try again.');
+      } finally {
+        btn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>

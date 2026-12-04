@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Book an Appointment | CityCare Hospital</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main>
+    <div class="page-hero">
+      <div class="container">
+        <h1>Book an Appointment</h1>
+        <p>Fill in the form and our team will call you to confirm.</p>
+      </div>
+    </div>
+    <section>
+      <div class="container split">
+        <div class="card">
+          <div id="notice" class="notice" role="alert"></div>
+          <form id="appt-form" novalidate>
+            <div class="field">
+              <label for="patient_name">Patient name *</label>
+              <input id="patient_name" name="patient_name" required maxlength="100" autocomplete="name">
+            </div>
+            <div class="row">
+              <div class="field">
+                <label for="phone">Phone *</label>
+                <input id="phone" name="phone" type="tel" required maxlength="20" autocomplete="tel">
+              </div>
+              <div class="field">
+                <label for="email">Email</label>
+                <input id="email" name="email" type="email" maxlength="120" autocomplete="email">
+              </div>
+            </div>
+            <div class="row">
+              <div class="field">
+                <label for="department">Department *</label>
+                <select id="department" required></select>
+              </div>
+              <div class="field">
+                <label for="doctor_id">Doctor *</label>
+                <select id="doctor_id" name="doctor_id" required></select>
+              </div>
+            </div>
+            <div class="row">
+              <div class="field">
+                <label for="date">Date *</label>
+                <input id="date" name="date" type="date" required>
+              </div>
+              <div class="field">
+                <label for="time">Time (9 AM - 6 PM) *</label>
+                <input id="time" name="time" type="time" min="09:00" max="18:00" step="900" required>
+              </div>
+            </div>
+            <div class="field">
+              <label for="reason">Reason for visit</label>
+              <textarea id="reason" name="reason" rows="3" maxlength="500"></textarea>
+            </div>
+            <button class="btn" type="submit">Request Appointment</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h3>Before your visit</h3>
+          <ul class="info-list">
+            <li>📞 We will call you to confirm your slot.</li>
+            <li>🗂️ Bring previous reports and prescriptions.</li>
+            <li>📄 Carry a photo ID and insurance card, if any.</li>
+            <li>⏰ Please arrive 15 minutes early.</li>
+            <li>🚑 <b>For emergencies, call 108</b> or come straight to our Emergency department. Do not use this form.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/layout.js"></script>
+  <script>
+    const params = new URLSearchParams(location.search);
+    const deptSel = document.getElementById('department');
+    const docSel = document.getElementById('doctor_id');
+    const dateInput = document.getElementById('date');
+    let doctors = [];
+
+    const localToday = () => {
+      const d = new Date();
+      return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+    };
+    dateInput.min = localToday();
+
+    function fillDoctors(slug, selectedId) {
+      const list = doctors.filter((d) => !slug || d.department_slug === slug);
+      docSel.innerHTML = '<option value="">Select a doctor</option>' +
+        list.map((d) => `<option value="${d.id}">${esc(d.name)} (${esc(d.available)})</option>`).join('');
+      if (selectedId) docSel.value = selectedId;
+    }
+
+    (async () => {
+      const [depts, docs] = await Promise.all([
+        fetch('/api/departments').then((r) => r.json()),
+        fetch('/api/doctors').then((r) => r.json()),
+      ]);
+      doctors = docs;
+      deptSel.innerHTML = '<option value="">All departments</option>' +
+        depts.map((d) => `<option value="${esc(d.slug)}">${esc(d.name)}</option>`).join('');
+
+      const preDoc = doctors.find((d) => String(d.id) === params.get('doctor'));
+      const preDept = preDoc ? preDoc.department_slug : params.get('department') || '';
+      deptSel.value = preDept;
+      fillDoctors(preDept, preDoc?.id);
+    })();
+
+    deptSel.addEventListener('change', () => fillDoctors(deptSel.value));
+
+    document.getElementById('appt-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const form = e.target;
+      const notice = document.getElementById('notice');
+      const data = Object.fromEntries(new FormData(form));
+      const btn = form.querySelector('button');
+      btn.disabled = true;
+      try {
+        const { ok, body } = await postJSON('/api/appointments', data);
+        if (ok) {
+          showNotice(notice, 'ok', `Thank you! Your appointment request (#${body.id}) has been received. We will call you to confirm.`);
+          form.reset();
+          fillDoctors('');
+        } else {
+          showNotice(notice, 'err', body.errors || ['Something went wrong. Please try again.']);
+        }
+      } catch {
+        showNotice(notice, 'err', 'Could not reach the server. Please try again.');
+      } finally {
+        btn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>

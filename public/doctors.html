@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Our Doctors | CityCare Hospital</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main>
+    <div class="page-hero">
+      <div class="container">
+        <h1>Our Doctors</h1>
+        <p>Meet our team of experienced specialists.</p>
+      </div>
+    </div>
+    <section>
+      <div class="container">
+        <div class="filters" id="filters"></div>
+        <div class="cards" id="doctor-cards"><p>Loading...</p></div>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/layout.js"></script>
+  <script>
+    let doctors = [];
+    const params = new URLSearchParams(location.search);
+
+    function render(slug) {
+      document.querySelectorAll('#filters button').forEach((b) => b.classList.toggle('active', b.dataset.slug === slug));
+      const list = slug ? doctors.filter((d) => d.department_slug === slug) : doctors;
+      document.getElementById('doctor-cards').innerHTML = list.length
+        ? list.map((d) => `
+          <div class="card">
+            <div class="doctor-avatar">${esc(initials(d.name))}</div>
+            <h3>${esc(d.name)}</h3>
+            <span class="tag">${esc(d.department)}</span>
+            <p style="margin-top:10px">${esc(d.qualification)}</p>
+            <p class="meta">🩺 ${d.experience} years experience<br>📅 ${esc(d.available)}</p>
+            <a class="btn btn-small" href="appointment.html?doctor=${d.id}">Book appointment</a>
+          </div>`).join('')
+        : '<p>No doctors found in this department.</p>';
+      const url = slug ? `?department=${encodeURIComponent(slug)}` : location.pathname;
+      history.replaceState(null, '', url);
+    }
+
+    (async () => {
+      const [depts, docs] = await Promise.all([
+        fetch('/api/departments').then((r) => r.json()),
+        fetch('/api/doctors').then((r) => r.json()),
+      ]);
+      doctors = docs;
+      const filters = document.getElementById('filters');
+      filters.innerHTML =
+        `<button data-slug="">All</button>` +
+        depts.map((d) => `<button data-slug="${esc(d.slug)}">${esc(d.name)}</button>`).join('');
+      filters.addEventListener('click', (e) => {
+        if (e.target.tagName === 'BUTTON') render(e.target.dataset.slug);
+      });
+      render(params.get('department') || '');
+    })();
+  </script>
+</body>
+</html>
