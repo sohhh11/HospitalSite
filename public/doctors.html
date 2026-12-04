@@ -30,7 +30,7 @@
 
     function render(slug) {
       document.querySelectorAll('#filters button').forEach((b) => b.classList.toggle('active', b.dataset.slug === slug));
-      const list = slug ? doctors.filter((d) => d.department_slug === slug) : doctors;
+      const list = slug ? doctors.filter((d) => d.departments.includes(slug)) : doctors;
       document.getElementById('doctor-cards').innerHTML = list.length
         ? list.map((d) => `
           <div class="card doctor-card reveal">
@@ -38,7 +38,7 @@
               <div class="doctor-avatar">${esc(initials(d.name))}</div>
               <div>
                 <h3>${esc(d.name)}</h3>
-                <span class="tag">${esc(d.department)}</span>
+                ${d.department_names.map((n) => `<span class="tag">${esc(n)}</span>`).join(" ")}
               </div>
             </div>
             ${d.qualification ? `<p style="margin-top:10px">${esc(d.qualification)}</p>` : ''}
@@ -63,7 +63,7 @@
       const filters = document.getElementById('filters');
       filters.innerHTML =
         `<button data-slug="">All</button>` +
-        depts.filter((d) => docs.some((doc) => doc.department_slug === d.slug))
+        depts.filter((d) => docs.some((doc) => doc.departments.includes(d.slug)))
           .map((d) => `<button data-slug="${esc(d.slug)}">${esc(d.name)}</button>`).join('');
       filters.addEventListener('click', (e) => {
         if (e.target.tagName === 'BUTTON') render(e.target.dataset.slug);

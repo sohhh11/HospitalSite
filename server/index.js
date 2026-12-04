@@ -68,17 +68,29 @@ app.get('/api/departments', (req, res) => {
 
 app.get('/api/doctors', (req, res) => {
   const dept = clean(req.query.department, 50);
-  const sql = `
+  const rows = db.prepare(`
     SELECT d.id, d.name, d.qualification, d.schedule,
            dep.name AS department, dep.slug AS department_slug
     FROM doctors d JOIN departments dep ON dep.id = d.department_id
-    WHERE d.active = 1 ${dept ? 'AND dep.slug = ?' : ''}
-    ORDER BY dep.sort, d.id`;
-  const rows = dept ? db.prepare(sql).all(dept) : db.prepare(sql).all();
-  res.json(rows.map((d) => {
+    WHERE d.active = 1
+    ORDER BY dep.sort, d.id`).all();
+  const extras = db.prepare(`
+    SELECT dd.doctor_id, dep.slug, dep.name FROM doctor_departments dd
+    JOIN departments dep ON dep.id = dd.department_id ORDER BY dep.sort`).all();
+
+  const doctors = rows.map((d) => {
     const schedule = JSON.parse(d.schedule);
-    return { ...d, schedule, on_call: schedule.length === 0 };
-  }));
+    const more = extras.filter((x) => x.doctor_id === d.id);
+    return {
+      ...d,
+      schedule,
+      on_call: schedule.length === 0,
+      // every department this doctor is listed in, main one first
+      departments: [d.department_slug, ...more.map((x) => x.slug)],
+      department_names: [d.department, ...more.map((x) => x.name)],
+    };
+  });
+  res.json(dept ? doctors.filter((d) => d.departments.includes(dept)) : doctors);
 });
 
 app.get('/api/slots', (req, res) => {

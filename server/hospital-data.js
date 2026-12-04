@@ -5,6 +5,8 @@
 // opd: OPD time ranges in 24-hour format, e.g. [['10:00', '14:00'], ['20:00', '22:00']].
 //      Leave it empty ([]) for doctors who are on call only. Patients cannot book
 //      a time slot with them online, and the site asks them to call instead.
+// alsoIn: optional list of other departments the doctor is also shown in,
+//      e.g. alsoIn: ['maternity']. Their OPD timings are the same in every department.
 
 // Length of one appointment slot, in minutes.
 export const SLOT_MINUTES = 15;
@@ -35,7 +37,8 @@ export const departments = [
 ];
 
 export const doctors = [
-  { name: 'Dr. Meghana Unavane', department: 'physician-cardiologist', opd: [['10:00', '14:00'], ['20:00', '22:00']] },
+  { name: 'Dr. Meghana Unavane', department: 'physician-cardiologist', alsoIn: ['maternity'],
+    opd: [['10:00', '14:00'], ['20:00', '22:00']] },
   { name: 'Dr. Lalit Patil', department: 'physician-cardiologist', opd: [] },
 
   { name: 'Dr. Isa Shaikh', department: 'general-medicine', opd: [['11:00', '12:00']] },

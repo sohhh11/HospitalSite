@@ -132,7 +132,7 @@
       // Bento grid of departments.
       const ordered = [...depts.filter((d) => d.slug === FEATURED), ...depts.filter((d) => d.slug !== FEATURED)];
       document.getElementById('bento').innerHTML = ordered.map((d, i) => {
-        const list = docs.filter((doc) => doc.department_slug === d.slug);
+        const list = docs.filter((doc) => doc.departments.includes(d.slug));
         const size = i === 0 ? 'big' : (i === 5 || i === 10) ? 'wide' : '';
         const link = list.length
           ? `<span class="link-arrow">Doctors &amp; timings</span>`
@@ -174,7 +174,7 @@
           <div class="time">${fmtTime(show[2])}<small>to ${fmtTime(show[3])}</small></div>
           <div>
             <b>${esc(d.name)}</b>
-            <span>${esc(d.department)}</span><br>
+            <span>${esc(d.department_names.join(" · "))}</span><br>
             ${status === 'now' ? '<span class="live">In OPD now</span>'
               : status === 'done' ? '<span>Done for today</span>' : '<span>Later today · tap to book</span>'}
           </div>

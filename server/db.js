@@ -60,6 +60,13 @@ db.exec(`
     message    TEXT NOT NULL,
     created_at TEXT NOT NULL DEFAULT (datetime('now'))
   );
+
+  -- Extra departments a doctor is also listed in (besides doctors.department_id).
+  CREATE TABLE IF NOT EXISTS doctor_departments (
+    doctor_id     INTEGER NOT NULL REFERENCES doctors(id),
+    department_id INTEGER NOT NULL REFERENCES departments(id),
+    PRIMARY KEY (doctor_id, department_id)
+  );
 `);
 
 // Keep departments and doctors in step with server/hospital-data.js on every start.
@@ -74,15 +81,27 @@ const upsertDoc = db.prepare(`
   INSERT INTO doctors (name, department_id, qualification, schedule, active) VALUES (?, ?, ?, ?, 1)
   ON CONFLICT(name) DO UPDATE SET department_id = excluded.department_id,
     qualification = excluded.qualification, schedule = excluded.schedule, active = 1`);
+const docId = db.prepare('SELECT id FROM doctors WHERE name = ?');
+const addExtraDept = db.prepare('INSERT OR IGNORE INTO doctor_departments (doctor_id, department_id) VALUES (?, ?)');
 
 db.exec('BEGIN');
 try {
   departments.forEach((d, i) => upsertDept.run(d.slug, d.name, d.description, d.icon, i));
   db.exec('UPDATE doctors SET active = 0');
+  db.exec('DELETE FROM doctor_departments');
+  const findDept = (slug, who) => {
+    const dept = deptId.get(slug);
+    if (!dept) throw new Error(`Doctor ${who}: unknown department "${slug}"`);
+    return dept.id;
+  };
   for (const doc of doctors) {
-    const dept = deptId.get(doc.department);
-    if (!dept) throw new Error(`Doctor ${doc.name}: unknown department "${doc.department}"`);
-    upsertDoc.run(doc.name, dept.id, doc.qualification || null, JSON.stringify(doc.opd || []));
+    const mainId = findDept(doc.department, doc.name);
+    upsertDoc.run(doc.name, mainId, doc.qualification || null, JSON.stringify(doc.opd || []));
+    const id = docId.get(doc.name).id;
+    for (const slug of doc.alsoIn || []) {
+      const extraId = findDept(slug, doc.name);
+      if (extraId !== mainId) addExtraDept.run(id, extraId);
+    }
   }
   const slugs = departments.map((d) => d.slug);
   db.prepare(`DELETE FROM departments WHERE slug NOT IN (${slugs.map(() => '?').join(',')})

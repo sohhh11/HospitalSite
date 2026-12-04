@@ -40,7 +40,7 @@
       });
 
       document.getElementById('dept-rows').innerHTML = depts.map((d, i) => {
-        const list = docs.filter((doc) => doc.department_slug === d.slug);
+        const list = docs.filter((doc) => doc.departments.includes(d.slug));
         const bookable = list.some((doc) => !doc.on_call);
         const chips = list.length
           ? `<div class="doc-chips">${list.map((doc) => `
