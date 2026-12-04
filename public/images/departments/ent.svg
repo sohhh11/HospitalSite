@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 240">
+  <path d="M152 16c58-4 116 22 132 70s-12 104-60 124-122 18-162-14S10 112 34 72 94 20 152 16z" fill="#e3eefb"/>
+  <g fill="#8db53c"><path transform="translate(34 196) rotate(-20)" d="M0 0c10-12 28-12 36 0-8 12-26 12-36 0z"/><path transform="translate(40 50) rotate(-40)" d="M0 0c8-10 22-10 28 0-6 10-20 10-28 0z" opacity=".7"/></g>
+  <!-- ear -->
+  <path d="M150 46c62-6 86 58 56 102-14 20-16 46-40 62-24 16-54-2-48-28 4-16 20-20 24-36-18-12-34-34-32-58 2-30 18-40 40-42z" fill="#f1c7a1"/>
+  <path d="M146 80c34-6 52 22 38 48-10 18-24 22-22 44" fill="none" stroke="#d9a27b" stroke-width="8" stroke-linecap="round"/>
+  <path d="M150 110c10-2 16 6 12 14" fill="none" stroke="#d9a27b" stroke-width="7" stroke-linecap="round"/>
+  <!-- sound waves -->
+  <path d="M232 96q14 30 0 60" fill="none" stroke="#5d820e" stroke-width="7" stroke-linecap="round"/>
+  <path d="M254 80q24 46 0 92" fill="none" stroke="#5d820e" stroke-width="7" stroke-linecap="round" opacity=".7"/>
+  <path d="M276 66q32 60 0 120" fill="none" stroke="#5d820e" stroke-width="7" stroke-linecap="round" opacity=".4"/>
+  <!-- music notes -->
+  <g fill="#022859"><circle cx="70" cy="110" r="8"/><rect x="75" y="78" width="4" height="32"/><path d="M75 78h18v8H79z"/></g>
+  <circle cx="60" cy="150" r="5" fill="#f2c14e"/>
+</svg>

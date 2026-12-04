@@ -3,20 +3,23 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Departments | CityCare Hospital</title>
+  <title>Departments | Cure Bliss Nursing Home</title>
+  <link rel="icon" type="image/png" href="/images/logo.png">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
   <main>
     <div class="page-hero">
       <div class="container">
-        <h1>Departments</h1>
-        <p>Specialised medical care across all our departments.</p>
+        <span class="eyebrow" style="color:var(--gold)">Departments</span>
+        <h1>Every speciality, <em>one roof</em>.</h1>
+        <p>Find the right department, see which doctors are available and when, and book your OPD visit.</p>
       </div>
     </div>
     <section>
       <div class="container">
-        <div class="cards" id="dept-cards"><p>Loading...</p></div>
+        <div class="filters" id="jump"></div>
+        <div class="dept-rows" id="dept-rows"><p>Loading...</p></div>
       </div>
     </section>
   </main>
@@ -28,18 +31,48 @@
         fetch('/api/departments').then((r) => r.json()),
         fetch('/api/doctors').then((r) => r.json()),
       ]);
-      document.getElementById('dept-cards').innerHTML = depts.map((d) => {
-        const n = docs.filter((doc) => doc.department_slug === d.slug).length;
-        return `
-          <div class="card">
-            <div class="icon">${esc(d.icon)}</div>
-            <h3>${esc(d.name)}</h3>
-            <p>${esc(d.description)}</p>
-            <p class="meta">${n} doctor${n === 1 ? '' : 's'}</p>
-            <a href="doctors.html?department=${encodeURIComponent(d.slug)}">See doctors →</a> &nbsp;
-            <a href="appointment.html?department=${encodeURIComponent(d.slug)}">Book →</a>
+
+      document.getElementById('jump').innerHTML = depts
+        .map((d) => `<button data-slug="${esc(d.slug)}">${esc(d.icon)} ${esc(d.name)}</button>`).join('');
+      document.getElementById('jump').addEventListener('click', (e) => {
+        const b = e.target.closest('button');
+        if (b) document.getElementById(b.dataset.slug).scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+
+      document.getElementById('dept-rows').innerHTML = depts.map((d, i) => {
+        const list = docs.filter((doc) => doc.department_slug === d.slug);
+        const bookable = list.some((doc) => !doc.on_call);
+        const chips = list.length
+          ? `<div class="doc-chips">${list.map((doc) => `
+              <div class="doc-chip ${doc.on_call ? 'on-call' : ''}">
+                <b>${esc(doc.name)}</b>
+                <span>${doc.on_call ? '📞 On call' : '🕘 ' + esc(scheduleText(doc.schedule))}</span>
+              </div>`).join('')}</div>`
+          : '';
+        const actions = `
+          <div class="actions">
+            ${bookable ? `<a class="btn" href="appointment.html?department=${encodeURIComponent(d.slug)}">Book OPD visit</a>` : ''}
+            <a class="btn ${bookable ? 'btn-ghost' : 'btn-green'}" href="tel:${HOSPITAL.phoneLink}">📞 Call ${esc(HOSPITAL.phone)}</a>
           </div>`;
+        return `
+          <article class="dept-row reveal" id="${esc(d.slug)}">
+            <div class="dept-art"><img src="/images/departments/${encodeURIComponent(d.slug)}.svg" alt="${esc(d.name)} illustration" loading="lazy"></div>
+            <div>
+              <div class="dept-num">${String(i + 1).padStart(2, '0')}</div>
+              <h2>${esc(d.name)}</h2>
+              <p class="desc">${esc(d.description)}</p>
+              ${chips}
+              ${actions}
+            </div>
+          </article>`;
       }).join('');
+
+      reveal();
+      // Coming from a link like departments.html#maternity: scroll to that department.
+      if (location.hash) {
+        const target = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+        if (target) { target.classList.add('in'); setTimeout(() => target.scrollIntoView({ block: 'center' }), 50); }
+      }
     })();
   </script>
 </body>

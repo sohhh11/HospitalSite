@@ -3,15 +3,16 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Book an Appointment | CityCare Hospital</title>
+  <title>Book an Appointment | Cure Bliss Nursing Home</title>
+  <link rel="icon" type="image/png" href="/images/logo.png">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
   <main>
     <div class="page-hero">
       <div class="container">
-        <h1>Book an Appointment</h1>
-        <p>Fill in the form and our team will call you to confirm.</p>
+        <h1>Book an <em>OPD visit</em>.</h1>
+        <p>Pick a doctor and a free slot. Our team will call you to confirm.</p>
       </div>
     </div>
     <section>
@@ -49,10 +50,13 @@
                 <input id="date" name="date" type="date" required>
               </div>
               <div class="field">
-                <label for="time">Time (9 AM - 6 PM) *</label>
-                <input id="time" name="time" type="time" min="09:00" max="18:00" step="900" required>
+                <label for="time">Time *</label>
+                <select id="time" name="time" required disabled>
+                  <option value="">Choose a doctor and date first</option>
+                </select>
               </div>
             </div>
+            <p class="slot-hint" id="slot-hint"></p>
             <div class="field">
               <label for="reason">Reason for visit</label>
               <textarea id="reason" name="reason" rows="3" maxlength="500"></textarea>
@@ -68,7 +72,8 @@
             <li>🗂️ Bring previous reports and prescriptions.</li>
             <li>📄 Carry a photo ID and insurance card, if any.</li>
             <li>⏰ Please arrive 15 minutes early.</li>
-            <li>🚑 <b>For emergencies, call 108</b> or come straight to our Emergency department. Do not use this form.</li>
+            <li>🩺 Doctors marked "on call" are not listed here. Please <a href="tel:+918097117366">call 80971 17366</a> to consult them.</li>
+            <li>🚑 <b>For emergencies, call <a href="tel:+918097117366">80971 17366</a></b> or come straight to the hospital (open 24x7). Do not use this form.</li>
           </ul>
         </div>
       </div>
@@ -81,7 +86,31 @@
     const deptSel = document.getElementById('department');
     const docSel = document.getElementById('doctor_id');
     const dateInput = document.getElementById('date');
+    const timeSel = document.getElementById('time');
+    const hint = document.getElementById('slot-hint');
     let doctors = [];
+
+    // Load the free time slots for the chosen doctor and date.
+    async function loadSlots() {
+      const doc = doctors.find((d) => String(d.id) === docSel.value);
+      hint.textContent = doc ? `OPD timings: ${scheduleText(doc.schedule)}` : '';
+      timeSel.disabled = true;
+      if (!doc || !dateInput.value) {
+        timeSel.innerHTML = '<option value="">Choose a doctor and date first</option>';
+        return;
+      }
+      timeSel.innerHTML = '<option value="">Loading...</option>';
+      const res = await fetch(`/api/slots?doctor_id=${doc.id}&date=${dateInput.value}`);
+      const { slots = [] } = await res.json();
+      if (!slots.length) {
+        timeSel.innerHTML = '<option value="">No free slots on this date</option>';
+        hint.textContent += '. All slots are taken or over for this date. Please pick another date.';
+        return;
+      }
+      timeSel.innerHTML = '<option value="">Select a time</option>' +
+        slots.map((t) => `<option value="${t}">${fmtTime(t)}</option>`).join('');
+      timeSel.disabled = false;
+    }
 
     const localToday = () => {
       const d = new Date();
@@ -92,8 +121,9 @@
     function fillDoctors(slug, selectedId) {
       const list = doctors.filter((d) => !slug || d.department_slug === slug);
       docSel.innerHTML = '<option value="">Select a doctor</option>' +
-        list.map((d) => `<option value="${d.id}">${esc(d.name)} (${esc(d.available)})</option>`).join('');
+        list.map((d) => `<option value="${d.id}">${esc(d.name)} (${esc(scheduleText(d.schedule))})</option>`).join('');
       if (selectedId) docSel.value = selectedId;
+      loadSlots();
     }
 
     (async () => {
@@ -101,17 +131,24 @@
         fetch('/api/departments').then((r) => r.json()),
         fetch('/api/doctors').then((r) => r.json()),
       ]);
-      doctors = docs;
+      // Only doctors with OPD timings can be booked online; on-call doctors are reached by phone.
+      doctors = docs.filter((d) => !d.on_call);
+      const bookable = new Set(doctors.map((d) => d.department_slug));
       deptSel.innerHTML = '<option value="">All departments</option>' +
-        depts.map((d) => `<option value="${esc(d.slug)}">${esc(d.name)}</option>`).join('');
+        depts.filter((d) => bookable.has(d.slug))
+          .map((d) => `<option value="${esc(d.slug)}">${esc(d.name)}</option>`).join('');
 
       const preDoc = doctors.find((d) => String(d.id) === params.get('doctor'));
-      const preDept = preDoc ? preDoc.department_slug : params.get('department') || '';
+      const wanted = preDoc ? preDoc.department_slug : params.get('department') || '';
+      const preDept = bookable.has(wanted) ? wanted : '';
       deptSel.value = preDept;
+      dateInput.value = localToday();
       fillDoctors(preDept, preDoc?.id);
     })();
 
     deptSel.addEventListener('change', () => fillDoctors(deptSel.value));
+    docSel.addEventListener('change', loadSlots);
+    dateInput.addEventListener('change', loadSlots);
 
     document.getElementById('appt-form').addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -125,6 +162,7 @@
         if (ok) {
           showNotice(notice, 'ok', `Thank you! Your appointment request (#${body.id}) has been received. We will call you to confirm.`);
           form.reset();
+          dateInput.value = localToday();
           fillDoctors('');
         } else {
           showNotice(notice, 'err', body.errors || ['Something went wrong. Please try again.']);

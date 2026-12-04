@@ -1,11 +1,24 @@
 // Shared header and footer, inserted on every public page.
+// Hospital contact details live here: change them in one place.
 const HOSPITAL = {
-  name: 'CityCare Hospital',
-  phone: '+91 20 1234 5678',
-  emergency: '108',
-  email: 'info@citycare.example',
-  address: '123 Health Avenue, Pune, Maharashtra 411001',
+  name: 'Cure Bliss',
+  subtitle: 'Nursing Home',
+  tagline: 'Rooted in care, growing in trust',
+  phone: '80971 17366',
+  phoneLink: '+918097117366',
+  whatsapp: '918097117366',
+  email: 'curebliss.nursinghome@gmail.com',
+  addressLines: [
+    'Office no. 1 to 6, Building no. 51,',
+    'Shramik Co-op Housing Society Ltd,',
+    'Tagore Nagar, Vikhroli (East),',
+    'Mumbai - 400083',
+  ],
+  shortAddress: 'Tagore Nagar, Vikhroli (East), Mumbai - 400083',
+  maps: 'https://maps.app.goo.gl/2zyhubT4MDZvCswi9',
+  instagram: 'https://www.instagram.com/cureblissnursing/',
 };
+window.HOSPITAL = HOSPITAL;
 
 const links = [
   ['index.html', 'Home'],
@@ -15,16 +28,20 @@ const links = [
 ];
 
 const current = location.pathname.split('/').pop() || 'index.html';
+const tel = `<a href="tel:${HOSPITAL.phoneLink}">${HOSPITAL.phone}</a>`;
 
 document.body.insertAdjacentHTML(
   'afterbegin',
   `
   <div class="topbar"><div class="container">
-    <span>📍 ${HOSPITAL.address}</span>
-    <span>🚑 Emergency: <strong>${HOSPITAL.emergency}</strong> &nbsp;|&nbsp; ☎ ${HOSPITAL.phone}</span>
+    <a href="${HOSPITAL.maps}" target="_blank" rel="noopener">📍 ${HOSPITAL.shortAddress}</a>
+    <span>🚑 24x7 Emergency: <strong class="emergency"><a href="tel:${HOSPITAL.phoneLink}">${HOSPITAL.phone}</a></strong></span>
   </div></div>
   <header class="site-header"><div class="container">
-    <a class="logo" href="index.html"><span class="logo-mark">+</span>${HOSPITAL.name}</a>
+    <a class="logo" href="index.html">
+      <img src="/images/logo.png" alt="${HOSPITAL.name} ${HOSPITAL.subtitle} logo" width="58" height="58">
+      <span class="logo-text">${HOSPITAL.name}<small>${HOSPITAL.subtitle}</small></span>
+    </a>
     <button class="menu-toggle" aria-label="Open menu" aria-expanded="false">☰</button>
     <nav class="nav">
       ${links.map(([href, text]) => `<a href="${href}" class="${href === current ? 'active' : ''}">${text}</a>`).join('')}
@@ -36,11 +53,18 @@ document.body.insertAdjacentHTML(
 document.body.insertAdjacentHTML(
   'beforeend',
   `
-  <footer class="site-footer"><div class="container">
+  <footer class="site-footer">
+    <svg class="footer-wave" viewBox="0 0 1440 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 60V30C180 0 360 0 540 22s360 38 540 14S1320 0 1440 20v40z" fill="currentColor"/></svg>
+    <div class="container">
+    <div class="big-tagline">Rooted in <em>care</em>,<br>growing in <em>trust</em>.</div>
     <div class="cols">
       <div>
-        <h4>${HOSPITAL.name}</h4>
-        <p>Compassionate, modern healthcare for every family. Open 24 hours, 7 days a week for emergencies.</p>
+        <div class="footer-brand">
+          <img src="/images/logo.png" alt="" width="64" height="64">
+          <div><h4>${HOSPITAL.name} ${HOSPITAL.subtitle}</h4><em>${HOSPITAL.tagline}</em></div>
+        </div>
+        <p>Compassionate healthcare for every family, with caring hands and loving hearts.</p>
+        <span class="trust-badge">✔ A Registered Hospital</span>
       </div>
       <div>
         <h4>Quick Links</h4>
@@ -49,17 +73,48 @@ document.body.insertAdjacentHTML(
       </div>
       <div>
         <h4>Hours</h4>
-        <p>OPD: Mon-Sat<br>9:00 AM - 6:00 PM<br>Emergency: 24/7</p>
+        <p>OPD: as per <a href="doctors.html" style="display:inline">doctor timings</a><br>Emergency: 24x7<br>Normal delivery &amp; C-section: 24x7</p>
       </div>
       <div>
         <h4>Contact</h4>
-        <p>${HOSPITAL.address}<br>☎ ${HOSPITAL.phone}<br>✉ ${HOSPITAL.email}</p>
+        <p>${HOSPITAL.addressLines.join('<br>')}</p>
+        <p>☎ ${tel}<br>✉ <a href="mailto:${HOSPITAL.email}" style="display:inline">${HOSPITAL.email}</a></p>
+        <a href="${HOSPITAL.maps}" target="_blank" rel="noopener">📍 Get directions</a>
+        <a href="${HOSPITAL.instagram}" target="_blank" rel="noopener">📷 Instagram</a>
         <a href="admin.html">Staff login</a>
       </div>
     </div>
-    <div class="copy">© ${new Date().getFullYear()} ${HOSPITAL.name}. All rights reserved.</div>
-  </div></footer>`
+    <div class="copy">© ${new Date().getFullYear()} ${HOSPITAL.name} ${HOSPITAL.subtitle}. All rights reserved.</div>
+  </div></footer>
+  <a class="whatsapp-btn" href="https://wa.me/${HOSPITAL.whatsapp}" target="_blank" rel="noopener" aria-label="Chat with us on WhatsApp">
+    <svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><path fill="currentColor" d="M16 3a13 13 0 0 0-11.2 19.6L3 29l6.6-1.7A13 13 0 1 0 16 3zm0 23.7c-2 0-3.9-.5-5.6-1.5l-.4-.2-3.9 1 1-3.8-.3-.4A10.7 10.7 0 1 1 16 26.7zm5.9-8c-.3-.2-1.9-1-2.2-1-.3-.2-.5-.2-.7.1l-1 1.2c-.2.2-.4.3-.7.1a8.8 8.8 0 0 1-4.4-3.8c-.3-.6.3-.5 1-1.7.1-.2 0-.4 0-.6l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.6 0-.9.4-.3.3-1.1 1.1-1.1 2.7s1.2 3.1 1.3 3.3c.2.2 2.3 3.5 5.6 4.9 2.1.9 2.9 1 3.9.8.6-.1 1.9-.8 2.2-1.5.3-.8.3-1.4.2-1.5l-.6-.4z"/></svg>
+  </a>`
 );
+
+// Header gets a shadow once the page is scrolled.
+const header = document.querySelector('.site-header');
+const onScroll = () => header.classList.toggle('scrolled', window.scrollY > 10);
+window.addEventListener('scroll', onScroll, { passive: true });
+onScroll();
+
+// Fade-and-rise animation for anything with class="reveal".
+// Pages call reveal() again after they add content.
+document.documentElement.classList.add('js');
+const revealObserver = 'IntersectionObserver' in window
+  ? new IntersectionObserver((entries) => {
+      for (const e of entries) {
+        if (e.isIntersecting) { e.target.classList.add('in'); revealObserver.unobserve(e.target); }
+      }
+    }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' })
+  : null;
+window.reveal = () => {
+  document.querySelectorAll('.reveal:not(.in)').forEach((el, i) => {
+    if (!revealObserver) return el.classList.add('in');
+    if (!el.style.transitionDelay) el.style.transitionDelay = `${(i % 4) * 80}ms`;
+    revealObserver.observe(el);
+  });
+};
+document.addEventListener('DOMContentLoaded', reveal);
 
 const toggle = document.querySelector('.menu-toggle');
 toggle.addEventListener('click', () => {
@@ -72,8 +127,21 @@ toggle.addEventListener('click', () => {
 window.esc = (s) =>
   String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
-window.initials = (name) =>
-  name.replace(/^Dr\.?\s*/, '').split(/\s+/).map((p) => p[0]).slice(0, 2).join('').toUpperCase();
+// "Dr. Parvati R. Falegaonkar" -> "PF"
+window.initials = (name) => {
+  const parts = name.replace(/^Dr\.?\s*/, '').split(/\s+/).filter((p) => p.length > 2 || !p.endsWith('.'));
+  return ((parts[0]?.[0] || '') + (parts.length > 1 ? parts[parts.length - 1][0] : '')).toUpperCase();
+};
+
+// "18:30" -> "6:30 PM"
+window.fmtTime = (t) => {
+  const [h, m] = t.split(':').map(Number);
+  return `${h % 12 || 12}:${String(m).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`;
+};
+
+// [["10:00","14:00"],["20:00","22:00"]] -> "10:00 AM - 2:00 PM, 8:00 PM - 10:00 PM"
+window.scheduleText = (schedule) =>
+  schedule.length ? schedule.map(([a, b]) => `${fmtTime(a)} - ${fmtTime(b)}`).join(', ') : 'On call';
 
 window.showNotice = (el, type, msgs) => {
   el.className = `notice show ${type}`;

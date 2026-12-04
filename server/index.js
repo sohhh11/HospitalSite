@@ -2,6 +2,7 @@ import express from 'express';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { db } from './db.js';
+import { SLOT_MINUTES } from './hospital-data.js';
 import { checkPassword, login, logout, isLoggedIn, requireAdmin } from './auth.js';
 
 const app = express();
@@ -17,11 +18,39 @@ const isEmail = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
 const isPhone = (v) => /^[+\d][\d\s-]{6,18}$/.test(v);
 const isDate = (v) => /^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(Date.parse(v));
 const isTime = (v) => /^([01]\d|2[0-3]):[0-5]\d$/.test(v);
-// Today's date in the server's local time zone (toISOString would give the UTC date).
-const today = () => {
+// Today's date and time in the server's local time zone (toISOString alone would give UTC).
+const localNow = () => {
   const d = new Date();
-  return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+  return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString();
 };
+const today = () => localNow().slice(0, 10);
+const nowTime = () => localNow().slice(11, 16);
+
+const toMin = (t) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5));
+const toTime = (m) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+
+// All slot start times for a doctor's OPD ranges, e.g. 10:00, 10:15, ... 13:45.
+function slotsFor(schedule) {
+  const out = [];
+  for (const [from, to] of schedule) {
+    for (let m = toMin(from); m + SLOT_MINUTES <= toMin(to); m += SLOT_MINUTES) out.push(toTime(m));
+  }
+  return out;
+}
+
+const getDoctor = db.prepare('SELECT id, schedule FROM doctors WHERE id = ? AND active = 1');
+const bookedTimes = db.prepare(
+  `SELECT time FROM appointments WHERE doctor_id = ? AND date = ? AND status != 'cancelled'`
+);
+
+// Free slots for a doctor on a date (past slots today are left out).
+function freeSlots(doctorId, date) {
+  const doc = getDoctor.get(doctorId);
+  if (!doc) return null;
+  const taken = new Set(bookedTimes.all(doctorId, date).map((r) => r.time));
+  const cutoff = date === today() ? nowTime() : '';
+  return slotsFor(JSON.parse(doc.schedule)).filter((t) => !taken.has(t) && t > cutoff);
+}
 
 // Login attempt limiter: 5 tries per 15 minutes per IP.
 const attempts = new Map();
@@ -34,18 +63,30 @@ function tooManyAttempts(ip) {
 
 // ---------- public API ----------
 app.get('/api/departments', (req, res) => {
-  res.json(db.prepare('SELECT * FROM departments ORDER BY id').all());
+  res.json(db.prepare('SELECT id, slug, name, description, icon FROM departments ORDER BY sort').all());
 });
 
 app.get('/api/doctors', (req, res) => {
   const dept = clean(req.query.department, 50);
   const sql = `
-    SELECT d.id, d.name, d.qualification, d.experience, d.available,
+    SELECT d.id, d.name, d.qualification, d.schedule,
            dep.name AS department, dep.slug AS department_slug
     FROM doctors d JOIN departments dep ON dep.id = d.department_id
-    ${dept ? 'WHERE dep.slug = ?' : ''}
-    ORDER BY dep.id, d.name`;
-  res.json(dept ? db.prepare(sql).all(dept) : db.prepare(sql).all());
+    WHERE d.active = 1 ${dept ? 'AND dep.slug = ?' : ''}
+    ORDER BY dep.sort, d.id`;
+  const rows = dept ? db.prepare(sql).all(dept) : db.prepare(sql).all();
+  res.json(rows.map((d) => {
+    const schedule = JSON.parse(d.schedule);
+    return { ...d, schedule, on_call: schedule.length === 0 };
+  }));
+});
+
+app.get('/api/slots', (req, res) => {
+  const date = clean(req.query.date, 10);
+  if (!isDate(date) || date < today()) return res.status(400).json({ error: 'Invalid date.' });
+  const slots = freeSlots(Number(req.query.doctor_id), date);
+  if (!slots) return res.status(404).json({ error: 'Doctor not found.' });
+  res.json({ slot_minutes: SLOT_MINUTES, slots });
 });
 
 app.post('/api/appointments', (req, res) => {
@@ -63,17 +104,18 @@ app.post('/api/appointments', (req, res) => {
   if (a.patient_name.length < 2) errors.push('Please enter the patient name.');
   if (!isPhone(a.phone)) errors.push('Please enter a valid phone number.');
   if (a.email && !isEmail(a.email)) errors.push('Please enter a valid email address.');
-  if (!Number.isInteger(a.doctor_id) || !db.prepare('SELECT 1 FROM doctors WHERE id = ?').get(a.doctor_id))
-    errors.push('Please choose a doctor.');
+  const doc = Number.isInteger(a.doctor_id) ? getDoctor.get(a.doctor_id) : null;
+  if (!doc) errors.push('Please choose a doctor.');
+  else if (JSON.parse(doc.schedule).length === 0)
+    errors.push('This doctor is on call only. Please phone the hospital to consult them.');
   if (!isDate(a.date) || a.date < today()) errors.push('Please choose a date from today onwards.');
-  if (!isTime(a.time) || a.time < '09:00' || a.time > '18:00')
-    errors.push('Please choose a time between 09:00 and 18:00.');
+  if (!isTime(a.time)) errors.push('Please choose a time.');
   if (errors.length) return res.status(400).json({ errors });
 
-  const clash = db
-    .prepare(`SELECT 1 FROM appointments WHERE doctor_id = ? AND date = ? AND time = ? AND status != 'cancelled'`)
-    .get(a.doctor_id, a.date, a.time);
-  if (clash) return res.status(409).json({ errors: ['That time slot is already booked. Please pick another time.'] });
+  if (!slotsFor(JSON.parse(doc.schedule)).includes(a.time))
+    return res.status(400).json({ errors: ["Please choose a time within the doctor's OPD hours."] });
+  if (!freeSlots(a.doctor_id, a.date).includes(a.time))
+    return res.status(409).json({ errors: ['That time slot is already booked or has passed. Please pick another time.'] });
 
   const r = db
     .prepare(
@@ -153,7 +195,7 @@ app.get('/api/admin/messages', requireAdmin, (req, res) => {
 app.get('/api/admin/stats', requireAdmin, (req, res) => {
   const count = (sql, ...p) => db.prepare(sql).get(...p).n;
   res.json({
-    doctors: count('SELECT COUNT(*) AS n FROM doctors'),
+    doctors: count('SELECT COUNT(*) AS n FROM doctors WHERE active = 1'),
     pending: count(`SELECT COUNT(*) AS n FROM appointments WHERE status = 'pending'`),
     today: count(`SELECT COUNT(*) AS n FROM appointments WHERE date = ? AND status != 'cancelled'`, today()),
     messages: count('SELECT COUNT(*) AS n FROM messages'),

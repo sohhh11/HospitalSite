@@ -3,85 +3,184 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>CityCare Hospital | Compassionate Care, Modern Medicine</title>
-  <meta name="description" content="CityCare Hospital: 24/7 emergency care, expert doctors and easy online appointment booking.">
+  <title>Cure Bliss Nursing Home | Rooted in care, growing in trust</title>
+  <meta name="description" content="Cure Bliss Nursing Home, a registered hospital in Vikhroli (East), Mumbai: general medicine, surgery, maternity, pediatrics and 24x7 emergency care.">
+  <link rel="icon" type="image/png" href="/images/logo.png">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
   <main>
-    <section class="hero">
+    <!-- ============ HERO ============ -->
+    <section class="hero2">
+      <svg class="leaf-float" style="left:4%;top:12%" viewBox="0 0 36 20" aria-hidden="true"><path d="M0 10C10-2 28-2 36 10 28 22 10 22 0 10z" fill="#8db53c"/></svg>
+      <svg class="leaf-float" style="left:44%;bottom:12%;animation-delay:-4s;width:26px" viewBox="0 0 36 20" aria-hidden="true"><path d="M0 10C10-2 28-2 36 10 28 22 10 22 0 10z" fill="#5d820e"/></svg>
+      <svg class="leaf-float" style="right:3%;top:8%;animation-delay:-8s;width:22px" viewBox="0 0 36 20" aria-hidden="true"><path d="M0 10C10-2 28-2 36 10 28 22 10 22 0 10z" fill="#f2c14e"/></svg>
+
       <div class="container">
-        <h1>Compassionate care, modern medicine.</h1>
-        <p>Experienced specialists, advanced facilities and 24/7 emergency services, all under one roof.</p>
-        <div class="actions">
-          <a href="appointment.html" class="btn">Book an Appointment</a>
-          <a href="doctors.html" class="btn btn-outline">Find a Doctor</a>
+        <div>
+          <span class="trust-badge">✔ A Registered Hospital</span>
+          <h1>Rooted in <em>care<svg class="squiggle" viewBox="0 0 200 20" preserveAspectRatio="none" aria-hidden="true"><path d="M2 14C40 4 70 18 100 10s70-6 96 2" fill="none" stroke="#f2c14e" stroke-width="6" stroke-linecap="round"/></svg></em>,<br>growing in trust.</h1>
+          <p class="lead">A neighbourhood nursing home in Vikhroli (East), Mumbai, with specialists across 8 fields, a labour room open day and night, and emergency care that never closes.</p>
+          <div class="actions">
+            <a href="appointment.html" class="btn btn-gold">Book an OPD visit</a>
+            <a href="tel:+918097117366" class="btn btn-ghost">📞 80971 17366</a>
+          </div>
+          <div class="hero-facts">
+            <div><b>20</b>beds</div>
+            <div><b id="fact-doctors">14</b>doctors</div>
+            <div><b>24x7</b>emergency</div>
+          </div>
+        </div>
+
+        <div class="orbit" aria-hidden="true">
+          <div class="ring"></div>
+          <div class="blob"></div>
+          <div class="center"><img src="/images/logo.png" alt=""></div>
+          <a class="bubble b1" href="departments.html#maternity" tabindex="-1"><img src="/images/departments/maternity.svg" alt=""></a>
+          <a class="bubble b2" href="departments.html#pediatrics" tabindex="-1"><img src="/images/departments/pediatrics.svg" alt=""></a>
+          <a class="bubble b3" href="departments.html#physician-cardiologist" tabindex="-1"><img src="/images/departments/physician-cardiologist.svg" alt=""></a>
+          <a class="bubble b4" href="departments.html#emergency" tabindex="-1"><img src="/images/departments/emergency.svg" alt=""></a>
+          <div class="chip chip-1"><span class="dot"></span><span id="chip-opd">Doctors in OPD today</span></div>
+          <div class="chip chip-2">🤱 Deliveries 24x7</div>
         </div>
       </div>
     </section>
 
-    <section class="stats">
-      <div class="container">
-        <div class="grid">
-          <div class="stat"><b>25+</b><span>Years of Service</span></div>
-          <div class="stat"><b id="stat-doctors">-</b><span>Specialist Doctors</span></div>
-          <div class="stat"><b id="stat-depts">-</b><span>Departments</span></div>
-          <div class="stat"><b>24/7</b><span>Emergency Care</span></div>
-        </div>
-      </div>
-    </section>
+    <!-- ============ TICKER ============ -->
+    <div class="ticker" aria-hidden="true"><div class="ticker-track" id="ticker"></div></div>
 
+    <!-- ============ DEPARTMENTS ============ -->
     <section>
       <div class="container">
-        <div class="section-title">
-          <h2>Our Departments</h2>
-          <p>Specialised care across every stage of life</p>
+        <div class="section-title reveal">
+          <span class="eyebrow">Our specialities</span>
+          <h2>Care for every <em>stage of life</em></h2>
+          <p>From the first heartbeat in our labour room to everyday check-ups, here is everything we treat under one roof.</p>
         </div>
-        <div class="cards" id="dept-cards"></div>
-        <p style="text-align:center;margin-top:28px"><a href="departments.html" class="btn">View all departments</a></p>
+        <div class="bento" id="bento"></div>
       </div>
     </section>
 
-    <section style="background:#fff">
+    <!-- ============ OPD TODAY ============ -->
+    <section style="padding-top:0">
       <div class="container">
-        <div class="section-title">
-          <h2>Why Choose CityCare?</h2>
-          <p>Patients come first, always</p>
-        </div>
-        <div class="why">
-          <div><div class="icon">👩‍⚕️</div><h3>Expert Doctors</h3><p>Qualified specialists with years of experience.</p></div>
-          <div><div class="icon">🔬</div><h3>Modern Equipment</h3><p>Advanced diagnostics, ICU and operation theatres.</p></div>
-          <div><div class="icon">⏱️</div><h3>Quick Appointments</h3><p>Book online in under a minute.</p></div>
-          <div><div class="icon">💚</div><h3>Affordable Care</h3><p>Transparent pricing and insurance support.</p></div>
+        <div class="opd-today reveal">
+          <div class="opd-head">
+            <div>
+              <span class="eyebrow">Live OPD board</span>
+              <h2>Who's in today?</h2>
+            </div>
+            <div class="today" id="today-label"></div>
+          </div>
+          <div class="opd-list" id="opd-list"></div>
         </div>
       </div>
     </section>
 
-    <section class="cta">
+    <!-- ============ HIGHLIGHTS ============ -->
+    <svg class="wave" viewBox="0 0 1440 70" preserveAspectRatio="none" aria-hidden="true" style="color:var(--navy);margin-bottom:-1px"><path d="M0 70V40C200 0 420 0 640 26s420 40 600 14 160-30 200-30v60z" fill="currentColor"/></svg>
+    <section class="highlights">
       <div class="container">
-        <h2>Need medical help?</h2>
-        <p>Book a visit with one of our specialists today.</p>
-        <a href="appointment.html" class="btn">Book Appointment</a>
+        <div class="section-title reveal">
+          <span class="eyebrow">Hospital highlights</span>
+          <h2>Small enough to know you,<br>equipped to look after you.</h2>
+        </div>
+        <div class="hl-grid">
+          <div class="hl reveal"><div class="ico">🛏️</div><h3>20 beds</h3><p>Comfortable inpatient rooms with round-the-clock nursing.</p></div>
+          <div class="hl reveal"><div class="ico">🏥</div><h3>Operation theatre</h3><p>In-house theatre for planned and emergency surgery.</p></div>
+          <div class="hl reveal"><div class="ico">🤱</div><h3>Labour room</h3><p>Normal deliveries and C-sections, any hour of the day.</p></div>
+          <div class="hl reveal"><div class="ico">🔬</div><h3>Pathology &amp; diagnostics</h3><p>Lab tests and routine health check-ups on site.</p></div>
+          <div class="hl reveal"><div class="ico">🚑</div><h3>24x7 emergency</h3><p>Walk in or call us. We never close.</p></div>
+          <div class="hl reveal"><div class="ico">💳</div><h3>Insurance &amp; cashless</h3><p>All insurance and cashless facilities available.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ EMERGENCY CTA ============ -->
+    <section class="sos">
+      <div class="container">
+        <div class="sos-card reveal">
+          <div>
+            <h2>Emergency? We're open right now.</h2>
+            <p>Day or night, call us or come straight to the hospital in Tagore Nagar, Vikhroli (East).</p>
+          </div>
+          <div class="actions">
+            <a class="phone" href="tel:+918097117366">80971 17366</a>
+            <a class="btn" href="https://maps.app.goo.gl/2zyhubT4MDZvCswi9" target="_blank" rel="noopener">📍 Get directions</a>
+          </div>
+        </div>
       </div>
     </section>
   </main>
 
   <script src="js/layout.js"></script>
   <script>
+    const toMin = (t) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5));
+    const FEATURED = 'maternity'; // shown as the big card
+
     (async () => {
       const [depts, docs] = await Promise.all([
         fetch('/api/departments').then((r) => r.json()),
         fetch('/api/doctors').then((r) => r.json()),
       ]);
-      document.getElementById('stat-doctors').textContent = docs.length;
-      document.getElementById('stat-depts').textContent = depts.length;
-      document.getElementById('dept-cards').innerHTML = depts.slice(0, 3).map((d) => `
-        <div class="card">
-          <div class="icon">${esc(d.icon)}</div>
+      document.getElementById('fact-doctors').textContent = docs.length;
+
+      // Ticker: department names, repeated so the loop is seamless.
+      const names = depts.map((d) => `<span>${esc(d.name)}</span>`).join('');
+      document.getElementById('ticker').innerHTML = names + names;
+
+      // Bento grid of departments.
+      const ordered = [...depts.filter((d) => d.slug === FEATURED), ...depts.filter((d) => d.slug !== FEATURED)];
+      document.getElementById('bento').innerHTML = ordered.map((d, i) => {
+        const list = docs.filter((doc) => doc.department_slug === d.slug);
+        const size = i === 0 ? 'big' : (i === 5 || i === 10) ? 'wide' : '';
+        const link = list.length
+          ? `<span class="link-arrow">Doctors &amp; timings</span>`
+          : `<span class="link-arrow">Learn more</span>`;
+        const body = `
           <h3>${esc(d.name)}</h3>
           <p>${esc(d.description)}</p>
-          <a href="doctors.html?department=${encodeURIComponent(d.slug)}">See doctors →</a>
-        </div>`).join('');
+          ${list.length ? `<div class="who">👩‍⚕️ ${list.map((x) => esc(x.name)).join(', ')}</div>` : ''}
+          ${link}`;
+        return `
+          <a class="dept-card ${size} reveal" href="departments.html#${encodeURIComponent(d.slug)}">
+            <div class="art"><img src="/images/departments/${encodeURIComponent(d.slug)}.svg" alt="${esc(d.name)} illustration" loading="lazy"></div>
+            ${size === 'wide' ? `<div>${body}</div>` : body}
+          </a>`;
+      }).join('');
+
+      // Live OPD board: every doctor with OPD hours, sorted by start time.
+      const now = new Date();
+      const nowMin = now.getHours() * 60 + now.getMinutes();
+      document.getElementById('today-label').textContent =
+        now.toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' });
+
+      const opd = docs.filter((d) => !d.on_call).map((d) => {
+        const ranges = d.schedule.map(([a, b]) => [toMin(a), toMin(b), a, b]);
+        const current = ranges.find(([a, b]) => nowMin >= a && nowMin < b);
+        const next = ranges.find(([a]) => a > nowMin);
+        const status = current ? 'now' : next ? 'later' : 'done';
+        const show = current || next || ranges[ranges.length - 1];
+        return { d, status, show, first: ranges[0][0] };
+      }).sort((x, y) => ({ now: 0, later: 1, done: 2 }[x.status] - { now: 0, later: 1, done: 2 }[y.status]) || x.show[0] - y.show[0]);
+
+      const inNow = opd.filter((o) => o.status === 'now').length;
+      const leftToday = opd.filter((o) => o.status !== 'done').length;
+      document.getElementById('chip-opd').textContent =
+        inNow ? `${inNow} doctor${inNow > 1 ? 's' : ''} in OPD now` : `${leftToday} doctors in OPD today`;
+
+      document.getElementById('opd-list').innerHTML = opd.map(({ d, status, show }) => `
+        <a class="opd-item ${status}" href="appointment.html?doctor=${d.id}">
+          <div class="time">${fmtTime(show[2])}<small>to ${fmtTime(show[3])}</small></div>
+          <div>
+            <b>${esc(d.name)}</b>
+            <span>${esc(d.department)}</span><br>
+            ${status === 'now' ? '<span class="live">In OPD now</span>'
+              : status === 'done' ? '<span>Done for today</span>' : '<span>Later today · tap to book</span>'}
+          </div>
+        </a>`).join('');
+
+      reveal();
     })();
   </script>
 </body>

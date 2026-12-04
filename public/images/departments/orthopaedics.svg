@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 240">
+  <path d="M162 14c54 2 108 28 124 76s-12 102-60 120-122 16-162-16S12 110 36 72 108 12 162 14z" fill="#eef4e3"/>
+  <g fill="#8db53c"><path transform="translate(262 48) rotate(30)" d="M0 0c10-12 28-12 36 0-8 12-26 12-36 0z"/><path transform="translate(30 196) rotate(-15)" d="M0 0c8-10 22-10 28 0-6 10-20 10-28 0z" opacity=".7"/></g>
+  <!-- x-ray film -->
+  <rect x="84" y="38" width="152" height="170" rx="14" fill="#022859"/>
+  <rect x="140" y="30" width="40" height="16" rx="5" fill="#f2c14e"/>
+  <rect x="96" y="54" width="128" height="142" rx="8" fill="#0b2f5f"/>
+  <!-- bone -->
+  <g transform="translate(160 125) rotate(-40)" fill="#e6eef8">
+    <rect x="-56" y="-10" width="112" height="20"/>
+    <circle cx="-56" cy="-11" r="14"/><circle cx="-56" cy="11" r="14"/>
+    <circle cx="56" cy="-11" r="14"/><circle cx="56" cy="11" r="14"/>
+    <rect x="-16" y="-15" width="32" height="30" rx="5" fill="#5d820e"/>
+    <path d="M-16-6h32M-16 4h32" stroke="#8db53c" stroke-width="3"/>
+  </g>
+  <!-- plus badge -->
+  <circle cx="246" cy="190" r="20" fill="#c8102e"/>
+  <rect x="242" y="179" width="8" height="22" rx="2" fill="#fff"/><rect x="235" y="186" width="22" height="8" rx="2" fill="#fff"/>
+</svg>

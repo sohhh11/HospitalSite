@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 240">
+  <path d="M154 16c58-2 114 26 130 74s-12 102-60 120-122 16-162-16S12 108 36 70 98 18 154 16z" fill="#fde8ea"/>
+  <g fill="#8db53c"><path transform="translate(30 58) rotate(-30)" d="M0 0c10-12 28-12 36 0-8 12-26 12-36 0z"/></g>
+  <!-- monitor -->
+  <rect x="62" y="44" width="184" height="126" rx="16" fill="#022859"/>
+  <rect x="74" y="56" width="160" height="100" rx="9" fill="#011a3d"/>
+  <g stroke="#1d3a66" stroke-width="1"><path d="M74 81h160M74 106h160M74 131h160M114 56v100M154 56v100M194 56v100"/></g>
+  <polyline points="80,112 118,112 128,90 140,134 152,72 164,126 174,112 228,112" fill="none" stroke="#8db53c" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+  <text x="222" y="76" text-anchor="end" font-family="Arial, sans-serif" font-weight="700" font-size="14" fill="#f2c14e">72 bpm</text>
+  <rect x="144" y="170" width="20" height="20" fill="#022859"/><rect x="112" y="188" width="84" height="10" rx="5" fill="#022859"/>
+  <!-- heart -->
+  <circle cx="252" cy="182" r="34" fill="none" stroke="#c8102e" stroke-width="3" opacity=".3"/>
+  <path d="M252 206c-34-22-30-50-12-50 7 0 10 4 12 8 2-4 5-8 12-8 18 0 22 28-12 50z" fill="#c8102e"/>
+  <path d="M238 172c-3 2-5 6-5 10" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".6"/>
+</svg>

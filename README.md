@@ -1,4 +1,4 @@
-# CityCare Hospital Website
+# Cure Bliss Nursing Home Website
 
 A full-stack hospital website built with **Node.js + Express** and a **SQLite** database (built into Node, nothing extra to install).
 
@@ -28,7 +28,17 @@ npm run dev
 
 Open http://localhost:3000. The staff dashboard is at http://localhost:3000/admin.html.
 
-The database file is created automatically in `data/hospital.db` and filled with sample departments and doctors the first time the app runs. To start fresh, stop the server and delete the `data` folder.
+The database file is created automatically in `data/hospital.db`. To start fresh, stop the server and delete the `data` folder.
+
+## Changing doctors, departments or OPD timings
+
+Edit `server/hospital-data.js` and restart the server. The database is updated automatically.
+
+- `opd: [['10:00', '14:00'], ['20:00', '22:00']]` means two OPD sessions (24-hour time).
+- `opd: []` means the doctor is **on call only**. They are shown with a "Call" button and can't be booked online.
+- `SLOT_MINUTES` at the top sets how long one appointment slot is.
+
+Contact details (phone, address, email, maps, Instagram) are in `public/js/layout.js`, and the contact page is `public/contact.html`.
 
 ## Project structure
 

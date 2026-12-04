@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 240">
+  <path d="M164 14c56 2 108 30 122 78s-16 100-64 118-118 16-158-16S12 112 36 72 108 12 164 14z" fill="#e3eefb"/>
+  <g fill="#8db53c"><path transform="translate(30 56) rotate(-25)" d="M0 0c10-12 28-12 36 0-8 12-26 12-36 0z"/><path transform="translate(268 196) rotate(15)" d="M0 0c8-10 22-10 28 0-6 10-20 10-28 0z" opacity=".7"/></g>
+  <!-- ear loops -->
+  <ellipse cx="94" cy="124" rx="22" ry="30" fill="none" stroke="#022859" stroke-width="5"/>
+  <ellipse cx="226" cy="124" rx="22" ry="30" fill="none" stroke="#022859" stroke-width="5"/>
+  <!-- mask -->
+  <path d="M100 92Q160 74 220 92L214 160Q160 190 106 160Z" fill="#8fbbe6"/>
+  <path d="M108 112Q160 98 212 112M107 132Q160 120 213 132M108 152Q160 144 212 152" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".85"/>
+  <path d="M138 84Q160 78 182 84" fill="none" stroke="#022859" stroke-width="4" stroke-linecap="round"/>
+  <!-- scalpel -->
+  <g transform="translate(236 196) rotate(-35)"><rect x="-46" y="-6" width="58" height="12" rx="6" fill="#022859"/><path d="M12-6L52-6Q64 0 52 6L12 6Z" fill="#c9d3df"/><rect x="-38" y="-2" width="30" height="4" rx="2" fill="#f2c14e"/></g>
+  <!-- cross badge -->
+  <circle cx="70" cy="196" r="22" fill="#5d820e"/>
+  <rect x="65" y="183" width="10" height="26" rx="2" fill="#fff"/><rect x="57" y="191" width="26" height="10" rx="2" fill="#fff"/>
+</svg>
