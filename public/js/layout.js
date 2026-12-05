@@ -116,12 +116,21 @@ window.reveal = () => {
 };
 document.addEventListener('DOMContentLoaded', reveal);
 
+// Phone / tablet menu: opens with ☰, closes on a link tap, a tap outside, Escape,
+// or when the screen gets wide enough for the full menu (e.g. iPad turned sideways).
 const toggle = document.querySelector('.menu-toggle');
-toggle.addEventListener('click', () => {
-  const nav = document.querySelector('.nav');
-  nav.classList.toggle('open');
-  toggle.setAttribute('aria-expanded', nav.classList.contains('open'));
-});
+const nav = document.querySelector('.nav');
+const setMenu = (open) => {
+  nav.classList.toggle('open', open);
+  toggle.setAttribute('aria-expanded', open);
+  toggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+  toggle.textContent = open ? '✕' : '☰';
+};
+toggle.addEventListener('click', (e) => { e.stopPropagation(); setMenu(!nav.classList.contains('open')); });
+nav.addEventListener('click', (e) => { if (e.target.closest('a')) setMenu(false); });
+document.addEventListener('click', (e) => { if (nav.classList.contains('open') && !nav.contains(e.target)) setMenu(false); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setMenu(false); });
+window.matchMedia('(min-width: 861px)').addEventListener('change', (e) => { if (e.matches) setMenu(false); });
 
 // Small helpers used by the page scripts.
 window.esc = (s) =>
