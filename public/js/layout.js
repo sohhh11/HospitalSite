@@ -15,7 +15,7 @@ const HOSPITAL = {
     'Mumbai - 400083',
   ],
   shortAddress: 'Tagore Nagar, Vikhroli (East), Mumbai - 400083',
-  maps: 'https://maps.app.goo.gl/2zyhubT4MDZvCswi9',
+  maps: 'https://www.google.com/maps/search/?api=1&query=Cure+Bliss+Nursing+Home+Tagore+Nagar+Vikhroli+East+Mumbai+400083',
   instagram: 'https://www.instagram.com/cureblissnursing/',
 };
 window.HOSPITAL = HOSPITAL;
