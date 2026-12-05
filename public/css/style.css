@@ -128,6 +128,13 @@ select:disabled { opacity: 0.6; }
 .notice.ok { background: #e3f6ea; color: #1d6b39; }
 .notice.err { background: var(--red-light); color: #9b1c27; }
 .notice ul { margin: 0; padding-left: 18px; }
+.invalid, input.invalid:focus, select.invalid:focus, textarea.invalid:focus { border-color: var(--red); box-shadow: 0 0 0 4px rgba(200, 16, 46, 0.12); }
+.field-error { display: block; color: #9b1c27; font-size: 0.84rem; font-weight: 600; margin-top: 6px; }
+.field-error::before { content: "⚠ "; }
+.counter { display: block; text-align: right; font-size: 0.78rem; color: var(--muted, #6b7280); margin-top: 4px; }
+.counter.near { color: var(--red); font-weight: 700; }
+/* Hidden "website" field: only spam bots fill it in. */
+.hp { position: absolute !important; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
 .slot-hint { font-size: 0.86rem; color: var(--green); font-weight: 700; margin: -6px 0 16px; min-height: 1em; }
 
 /* ---------- trust badge ---------- */

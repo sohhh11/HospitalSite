@@ -151,6 +151,57 @@ window.showNotice = (el, type, msgs) => {
   el.scrollIntoView({ behavior: 'smooth', block: 'center' });
 };
 
+// The same validation rules the server uses, for instant feedback in forms.
+window.rulesReady = import('/js/rules.js').then((m) => (window.RULES = m));
+
+// Show each field's error under it ({ fieldName: message }); clears old errors first.
+// Returns true when there were no errors.
+window.showFieldErrors = (form, fields = {}) => {
+  form.querySelectorAll('.field-error').forEach((el) => el.remove());
+  form.querySelectorAll('.invalid').forEach(clearFieldError);
+  let first = null;
+  for (const [name, msg] of Object.entries(fields)) {
+    const input = form.elements[name];
+    if (!msg || !input || !input.closest('.field')) continue;
+    const err = document.createElement('small');
+    err.className = 'field-error';
+    err.id = `${name}-error`;
+    err.textContent = msg;
+    input.closest('.field').append(err);
+    input.classList.add('invalid');
+    input.setAttribute('aria-invalid', 'true');
+    input.setAttribute('aria-describedby', err.id);
+    first ||= input;
+  }
+  first?.focus();
+  return !first;
+};
+function clearFieldError(input) {
+  if (!input.classList?.contains('invalid')) return;
+  input.classList.remove('invalid');
+  input.removeAttribute('aria-invalid');
+  input.removeAttribute('aria-describedby');
+  input.closest('.field')?.querySelector('.field-error')?.remove();
+}
+
+// Clear a field's error as soon as it is edited, and add "120 / 500" counters to long text boxes.
+window.enhanceForm = (form) => {
+  form.addEventListener('input', (e) => clearFieldError(e.target));
+  form.addEventListener('change', (e) => clearFieldError(e.target));
+  form.querySelectorAll('textarea[maxlength]').forEach((ta) => {
+    const counter = document.createElement('small');
+    counter.className = 'counter';
+    const update = () => {
+      counter.textContent = `${ta.value.length} / ${ta.maxLength}`;
+      counter.classList.toggle('near', ta.value.length > ta.maxLength * 0.9);
+    };
+    ta.addEventListener('input', update);
+    form.addEventListener('reset', () => setTimeout(update));
+    ta.after(counter);
+    update();
+  });
+};
+
 window.postJSON = async (url, data) => {
   const res = await fetch(url, {
     method: 'POST',

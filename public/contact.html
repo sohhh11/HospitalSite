@@ -28,7 +28,7 @@
               </div>
               <div class="field">
                 <label for="email">Email *</label>
-                <input id="email" name="email" type="email" required maxlength="120" autocomplete="email">
+                <input id="email" name="email" type="email" required maxlength="254" autocomplete="email" placeholder="name@example.com">
               </div>
             </div>
             <div class="field">
@@ -39,6 +39,8 @@
               <label for="message">Message *</label>
               <textarea id="message" name="message" rows="5" required maxlength="2000"></textarea>
             </div>
+            <!-- Left empty by people; spam bots fill it in. -->
+            <div class="hp" aria-hidden="true"><label for="website">Website</label><input id="website" name="website" tabindex="-1" autocomplete="off"></div>
             <button class="btn" type="submit">Send Message</button>
           </form>
         </div>
@@ -62,19 +64,41 @@
 
   <script src="js/layout.js"></script>
   <script>
-    document.getElementById('contact-form').addEventListener('submit', async (e) => {
+    const form = document.getElementById('contact-form');
+    enhanceForm(form);
+
+    // Check the form in the browser first (the server checks everything again).
+    async function validate(data) {
+      const R = await rulesReady;
+      const text = (name, multiline) => R.cleanText(data[name], { multiline }) ?? '';
+      return {
+        name: R.checkName(text('name')),
+        email: R.checkEmail(text('email'), { required: true }),
+        subject: R.checkText(text('subject'), { label: 'the subject', max: R.LIMITS.subject }),
+        message: R.checkText(text('message', true), { label: 'your message', min: 10, max: R.LIMITS.message, required: true }),
+      };
+    }
+
+    form.addEventListener('submit', async (e) => {
       e.preventDefault();
-      const form = e.target;
       const notice = document.getElementById('notice');
-      const btn = form.querySelector('button');
+      const btn = form.querySelector('button[type=submit]');
+      const data = Object.fromEntries(new FormData(form));
+      try {
+        if (!showFieldErrors(form, await validate(data))) {
+          notice.className = 'notice';
+          return;
+        }
+      } catch { /* rules could not load: the server will still check */ }
       btn.disabled = true;
       try {
-        const { ok, body } = await postJSON('/api/messages', Object.fromEntries(new FormData(form)));
+        const { ok, body } = await postJSON('/api/messages', data);
         if (ok) {
           showNotice(notice, 'ok', body.message);
           form.reset();
         } else {
           showNotice(notice, 'err', body.errors || ['Something went wrong. Please try again.']);
+          showFieldErrors(form, body.fields);
         }
       } catch {
         showNotice(notice, 'err', 'Could not reach the server. Please try again.');

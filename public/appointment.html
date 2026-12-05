@@ -22,16 +22,16 @@
           <form id="appt-form" novalidate>
             <div class="field">
               <label for="patient_name">Patient name *</label>
-              <input id="patient_name" name="patient_name" required maxlength="100" autocomplete="name">
+              <input id="patient_name" name="patient_name" required maxlength="100" autocomplete="name" placeholder="Full name">
             </div>
             <div class="row">
               <div class="field">
-                <label for="phone">Phone *</label>
-                <input id="phone" name="phone" type="tel" required maxlength="20" autocomplete="tel">
+                <label for="phone">Mobile number *</label>
+                <input id="phone" name="phone" type="tel" inputmode="tel" required maxlength="16" autocomplete="tel" placeholder="98765 43210">
               </div>
               <div class="field">
                 <label for="email">Email</label>
-                <input id="email" name="email" type="email" maxlength="120" autocomplete="email">
+                <input id="email" name="email" type="email" maxlength="254" autocomplete="email" placeholder="Optional">
               </div>
             </div>
             <div class="row">
@@ -61,6 +61,8 @@
               <label for="reason">Reason for visit</label>
               <textarea id="reason" name="reason" rows="3" maxlength="500"></textarea>
             </div>
+            <!-- Left empty by people; spam bots fill it in. -->
+            <div class="hp" aria-hidden="true"><label for="website">Website</label><input id="website" name="website" tabindex="-1" autocomplete="off"></div>
             <button class="btn" type="submit">Request Appointment</button>
           </form>
         </div>
@@ -100,8 +102,13 @@
         return;
       }
       timeSel.innerHTML = '<option value="">Loading...</option>';
-      const res = await fetch(`/api/slots?doctor_id=${doc.id}&date=${dateInput.value}`);
-      const { slots = [] } = await res.json();
+      const res = await fetch(`/api/slots?doctor_id=${encodeURIComponent(doc.id)}&date=${encodeURIComponent(dateInput.value)}`);
+      const { slots = [], errors } = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        timeSel.innerHTML = '<option value="">Choose another date</option>';
+        hint.textContent = (errors && errors[0]) || 'Could not load the time slots. Please try again.';
+        return;
+      }
       if (!slots.length) {
         timeSel.innerHTML = '<option value="">No free slots on this date</option>';
         hint.textContent += '. All slots are taken or over for this date. Please pick another date.';
@@ -117,6 +124,9 @@
       return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
     };
     dateInput.min = localToday();
+    rulesReady.then((R) => { dateInput.max = R.addDays(localToday(), R.BOOK_AHEAD_DAYS); });
+    const form = document.getElementById('appt-form');
+    enhanceForm(form);
 
     function fillDoctors(slug, selectedId) {
       const list = doctors.filter((d) => !slug || d.departments.includes(slug));
@@ -150,12 +160,32 @@
     docSel.addEventListener('change', loadSlots);
     dateInput.addEventListener('change', loadSlots);
 
-    document.getElementById('appt-form').addEventListener('submit', async (e) => {
+    // Check the form in the browser first (the server checks everything again).
+    async function validate(data) {
+      const R = await rulesReady;
+      const text = (name, multiline) => R.cleanText(data[name], { multiline }) ?? '';
+      return {
+        patient_name: R.checkName(text('patient_name')),
+        phone: R.checkPhone(text('phone')),
+        email: R.checkEmail(text('email')),
+        doctor_id: R.parseId(data.doctor_id) ? '' : 'Please choose a doctor.',
+        date: R.checkBookingDate(text('date'), localToday()),
+        time: R.checkTime(text('time')),
+        reason: R.checkText(text('reason', true), { label: 'the reason for visit', max: R.LIMITS.reason }),
+      };
+    }
+
+    form.addEventListener('submit', async (e) => {
       e.preventDefault();
-      const form = e.target;
       const notice = document.getElementById('notice');
       const data = Object.fromEntries(new FormData(form));
-      const btn = form.querySelector('button');
+      const btn = form.querySelector('button[type=submit]');
+      try {
+        if (!showFieldErrors(form, await validate(data))) {
+          notice.className = 'notice';
+          return;
+        }
+      } catch { /* rules could not load: the server will still check */ }
       btn.disabled = true;
       try {
         const { ok, body } = await postJSON('/api/appointments', data);
@@ -166,6 +196,8 @@
           fillDoctors('');
         } else {
           showNotice(notice, 'err', body.errors || ['Something went wrong. Please try again.']);
+          showFieldErrors(form, body.fields);
+          if (body.fields?.time) loadSlots(); // the slot may have just been taken
         }
       } catch {
         showNotice(notice, 'err', 'Could not reach the server. Please try again.');
