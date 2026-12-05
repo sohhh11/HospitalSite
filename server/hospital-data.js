@@ -32,7 +32,7 @@ export const departments = [
     description: 'Bones, joints, fractures and sports injuries.' },
   { slug: 'diagnostics', name: 'Pathology & Diagnostics', icon: '🔬',
     description: 'In-house pathology lab, diagnostics and routine health check-ups.' },
-  { slug: 'emergency', name: '24x7 Emergency', icon: '🚑',
+  { slug: 'emergency', name: '24x7 Emergency', icon: '🆘',
     description: 'Round-the-clock emergency care. Call us or come straight to the hospital.' },
 ];
 

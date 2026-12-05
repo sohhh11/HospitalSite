@@ -34,8 +34,8 @@ document.body.insertAdjacentHTML(
   'afterbegin',
   `
   <div class="topbar"><div class="container">
-    <a href="${HOSPITAL.maps}" target="_blank" rel="noopener">📍 ${HOSPITAL.shortAddress}</a>
-    <span>🚑 24x7 Emergency: <strong class="emergency"><a href="tel:${HOSPITAL.phoneLink}">${HOSPITAL.phone}</a></strong></span>
+    <a class="icon-link" href="${HOSPITAL.maps}" target="_blank" rel="noopener"><img class="maps-icon" src="/images/google-maps.png" alt="" width="16" height="20"> ${HOSPITAL.shortAddress}</a>
+    <span>🆘 24x7 Emergency: <strong class="emergency"><a href="tel:${HOSPITAL.phoneLink}">${HOSPITAL.phone}</a></strong></span>
   </div></div>
   <header class="site-header"><div class="container">
     <a class="logo" href="index.html">
@@ -79,8 +79,8 @@ document.body.insertAdjacentHTML(
         <h4>Contact</h4>
         <p>${HOSPITAL.addressLines.join('<br>')}</p>
         <p>☎ ${tel}<br>✉ <a href="mailto:${HOSPITAL.email}" style="display:inline">${HOSPITAL.email}</a></p>
-        <a href="${HOSPITAL.maps}" target="_blank" rel="noopener">📍 Get directions</a>
-        <a href="${HOSPITAL.instagram}" target="_blank" rel="noopener">📷 Instagram</a>
+        <a class="icon-link" href="${HOSPITAL.maps}" target="_blank" rel="noopener"><img class="maps-icon" src="/images/google-maps.png" alt="" width="19" height="24"> Get directions</a>
+        <a class="icon-link" href="${HOSPITAL.instagram}" target="_blank" rel="noopener"><img class="social-icon" src="/images/instagram.png" alt="" width="20" height="20"> Instagram</a>
         <a href="admin.html">Staff login</a>
       </div>
     </div>

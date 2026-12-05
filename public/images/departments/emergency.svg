@@ -1,21 +1,27 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 240">
   <path d="M160 16c56 0 112 26 126 74s-12 102-60 120-122 16-162-16S12 108 36 70 104 16 160 16z" fill="#fde8ea"/>
   <g fill="#8db53c"><path transform="translate(262 44) rotate(25)" d="M0 0c10-12 28-12 36 0-8 12-26 12-36 0z" opacity=".8"/></g>
-  <!-- road -->
-  <path d="M30 196h260" stroke="#022859" stroke-width="4" stroke-linecap="round" opacity=".25"/>
-  <!-- siren glow -->
-  <g stroke="#f2c14e" stroke-width="4" stroke-linecap="round"><path d="M114 66l-8-10M150 66l8-10M132 62V48"/></g>
-  <!-- body -->
-  <rect x="58" y="86" width="156" height="92" rx="12" fill="#fff" stroke="#022859" stroke-width="5"/>
-  <path d="M214 108h40l26 32v38h-66z" fill="#fff" stroke="#022859" stroke-width="5" stroke-linejoin="round"/>
-  <path d="M224 118h26l18 22h-44z" fill="#8fbbe6"/>
-  <rect x="58" y="146" width="222" height="12" fill="#c8102e"/>
-  <rect x="120" y="72" width="26" height="14" rx="5" fill="#c8102e"/>
-  <rect x="129" y="96" width="14" height="40" rx="2" fill="#c8102e"/><rect x="116" y="109" width="40" height="14" rx="2" fill="#c8102e"/>
-  <rect x="262" y="160" width="14" height="8" rx="3" fill="#f2c14e"/>
-  <!-- wheels -->
-  <circle cx="100" cy="180" r="20" fill="#022859"/><circle cx="100" cy="180" r="8" fill="#e6eef8"/>
-  <circle cx="242" cy="180" r="20" fill="#022859"/><circle cx="242" cy="180" r="8" fill="#e6eef8"/>
-  <!-- speed lines -->
-  <g stroke="#022859" stroke-width="4" stroke-linecap="round" opacity=".35"><path d="M20 110h24M14 130h30M24 150h20"/></g>
+  <g fill="#5d820e"><path transform="translate(34 172) rotate(-20)" d="M0 0c8-10 22-10 28 0-6 10-20 10-28 0z" opacity=".7"/></g>
+  <!-- ground -->
+  <path d="M40 200h240" stroke="#022859" stroke-width="4" stroke-linecap="round" opacity=".25"/>
+  <!-- hospital building -->
+  <rect x="74" y="92" width="132" height="108" rx="8" fill="#fff" stroke="#022859" stroke-width="5"/>
+  <rect x="104" y="62" width="72" height="36" rx="6" fill="#fff" stroke="#022859" stroke-width="5"/>
+  <!-- red cross sign -->
+  <rect x="133" y="67" width="14" height="26" rx="2" fill="#c8102e"/>
+  <rect x="127" y="73" width="26" height="14" rx="2" fill="#c8102e"/>
+  <!-- windows -->
+  <g fill="#8fbbe6">
+    <rect x="90" y="108" width="22" height="18" rx="3"/><rect x="129" y="108" width="22" height="18" rx="3"/><rect x="168" y="108" width="22" height="18" rx="3"/>
+    <rect x="90" y="138" width="22" height="18" rx="3"/><rect x="168" y="138" width="22" height="18" rx="3"/>
+  </g>
+  <!-- glowing entrance: open all night -->
+  <path d="M124 200v-38a16 16 0 0 1 32 0v38z" fill="#f2c14e" stroke="#022859" stroke-width="5" stroke-linejoin="round"/>
+  <!-- 24x7 clock -->
+  <circle cx="246" cy="82" r="34" fill="#fff" stroke="#022859" stroke-width="5"/>
+  <path d="M246 62v20l13 9" fill="none" stroke="#c8102e" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="216" y="124" width="60" height="24" rx="12" fill="#c8102e"/>
+  <text x="246" y="141" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="700" fill="#fff">24x7</text>
+  <!-- heartbeat line -->
+  <path d="M22 70h28l8-16 10 32 8-16h20" fill="none" stroke="#c8102e" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>
