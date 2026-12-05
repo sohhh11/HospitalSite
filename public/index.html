@@ -81,7 +81,7 @@
 
     <!-- ============ HIGHLIGHTS ============ -->
     <svg class="wave" viewBox="0 0 1440 70" preserveAspectRatio="none" aria-hidden="true" style="color:var(--navy);margin-bottom:-1px"><path d="M0 70V40C200 0 420 0 640 26s420 40 600 14 160-30 200-30v60z" fill="currentColor"/></svg>
-    <section class="highlights">
+    <section class="highlights" id="highlights">
       <div class="container">
         <div class="section-title reveal">
           <span class="eyebrow">Hospital highlights</span>
@@ -119,6 +119,7 @@
   <script>
     const toMin = (t) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5));
     const FEATURED = 'maternity'; // shown as the big card
+    const FEATURED_FACTS = ['🤱 Labour room open 24x7', '🏥 Normal delivery &amp; C-section', '👶 Newborn care by our pediatricians'];
 
     (async () => {
       const [depts, docs] = await Promise.all([
@@ -142,11 +143,12 @@
         const body = `
           <h3>${esc(d.name)}</h3>
           <p>${esc(d.description)}</p>
+          ${i === 0 ? `<ul class="big-facts">${FEATURED_FACTS.map((f) => `<li>${f}</li>`).join('')}</ul>` : ''}
           ${list.length ? `<div class="who">👩‍⚕️ ${list.map((x) => esc(x.name)).join(', ')}</div>` : ''}
           ${link}`;
         return `
           <a class="dept-card ${size} reveal" href="departments.html#${encodeURIComponent(d.slug)}">
-            <div class="art"><img src="/images/departments/${encodeURIComponent(d.slug)}.svg" alt="${esc(d.name)} illustration" loading="lazy"></div>
+            <div class="art${deptArt(d.slug).banner ? ' is-banner' : ''}"><img src="${deptArt(d.slug).src}" alt="${esc(d.name)}" loading="lazy"></div>
             ${size === 'wide' ? `<div>${body}</div>` : body}
           </a>`;
       }).join('');

@@ -58,7 +58,7 @@
           </div>`;
         return `
           <article class="dept-row reveal" id="${esc(d.slug)}">
-            <div class="dept-art"><img src="/images/departments/${encodeURIComponent(d.slug)}.svg" alt="${esc(d.name)} illustration" loading="lazy"></div>
+            <div class="dept-art${deptArt(d.slug).banner ? ' is-banner' : ''}"><img src="${deptArt(d.slug).src}" alt="${esc(d.name)}" loading="lazy"></div>
             <div>
               <div class="dept-num">${String(i + 1).padStart(2, '0')}</div>
               <h2>${esc(d.name)}</h2>
